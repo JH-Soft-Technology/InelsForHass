@@ -111,7 +111,7 @@ Every iNELS room regulator becomes a `climate` entity (HVAC mode `heat`) plus a 
 | `normal` | Normal |
 | `comfort` | Comfort |
 
-- The **target temperature cannot be set directly**. The central unit derives it from the active level, and the level temperatures are configured in iNELS IDM. Selecting a preset writes `<room>_V<level>=1`, and the change shows up within about 10 seconds.
+- The **target temperature is shown but cannot be set directly**. The central unit derives it from the active level, and the level temperatures are configured in iNELS IDM. Changing it in Home Assistant returns an error that asks for a preset instead. Selecting a preset writes `<room>_V<level>=1`, and the change shows up within about 10 seconds.
 - **iNELS time programs keep running.** A preset selected from Home Assistant stays active only until the next program change.
 - Valves and heat demand are not published by the Connection Server, so they are not available.
 
