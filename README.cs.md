@@ -30,6 +30,7 @@
 | 🪟 `cover` | rolety a žaluzie | otevřít, zavřít, zastavit |
 | 🌡️ `climate` | regulátory vytápění místností (`heat-control`) | aktuální a žádaná teplota, úroveň topení jako preset |
 | 📈 `sensor` | regulátory vytápění místností | teplota místnosti s historií a statistikami |
+| 📟 `sensor` | proměnné z `export.pub` mimo místnosti (např. nástěnné ovladače WSB3) | teplota, vlhkost nebo jiná hodnota, viz [Senzory z export.pub](#-senzory-z-exportpub) |
 
 - Nastavení z UI (config flow), bez YAML.
 - Lokální dotazování každých 5 s, bez cloudu.
@@ -120,6 +121,37 @@ Každý regulátor místnosti v iNELS se v HA objeví jako entita `climate` (re�
 
 > [!NOTE]
 > Pokud proměnné úrovní regulátoru nejsou exportované, integrace čte jen teploty.
+
+---
+
+## 📟 Senzory z export.pub
+
+Integrace hledá zařízení podle místností v projektu IDM. Hodnoty, které v žádné místnosti nejsou, například **teploty a vlhkosti z nástěnných ovladačů WSB3**, Connection Server přesto publikuje v `export.pub` a podle názvu proměnné je lze přidat jako senzory.
+
+1. **Najděte názvy.** Otevřete administraci Connection Serveru (`http://<server>:8080`) → **Configuration → CU config** a podívejte se do `export.pub`. Každý řádek začíná názvem proměnné:
+
+   ```
+   Temperature_obyvacka Y B 17104901 REAL PUB_INOUT
+   Humidity_kupelna1 Y B 17104905 REAL PUB_INOUT
+   ```
+
+2. **Zadejte je.** **Nastavení → Zařízení a služby → Inels over XMLRPC → Konfigurovat** a zadejte jeden název na řádek, přesně jako v `export.pub` (např. `Temperature_obyvacka`). Prázdné řádky a duplicity se ignorují. Každý název se ověří na Connection Serveru; názvy, které nepublikuje, se vypíšou a nic se neuloží, dokud je neopravíte.
+3. Integrace se znovu načte a vytvoří senzory v zařízení **iNELS proměnné**.
+
+Typ senzoru se určí podle názvu (na velikosti písmen nezáleží, slovo může být na začátku i na konci názvu):
+
+| Název | Senzor | Jednotka |
+|---|---|---|
+| `Temperature_*`, `Teplota_*`, `*_Temperature`, `*_Teplota` | teplota | °C |
+| `Humidity_*`, `Vlhkost_*`, `*_Humidity`, `*_Vlhkost` | vlhkost | % |
+| cokoli jiného | hodnota tak, jak je (čísla s historií a statistikami) | žádná |
+
+`Temperature_obyvacka` se zobrazí jako **Teplota obyvacka**, `Pocet_pruchodu` jako **Pocet pruchodu**.
+
+- Proměnné se čtou ve stejném dotazu jako zařízení, každých 5 sekund.
+- Proměnná, kterou Connection Server přestane publikovat, je **nedostupná** (do logu jde jedno varování). Jakmile ji opět publikuje, vrátí se do 10 minut, nebo hned po znovunačtení integrace.
+- Odebráním názvu v **Konfigurovat** se odebere jeho senzor; odebráním všech zmizí i zařízení **iNELS proměnné**.
+- Senzory jen čtou, do proměnných se nic nezapisuje.
 
 ---
 

@@ -30,6 +30,7 @@
 | 🪟 `cover` | shutters and blinds | open, close, stop |
 | 🌡️ `climate` | room heating regulators (`heat-control`) | current and target temperature, heating level as preset |
 | 📈 `sensor` | room heating regulators | room temperature with history and statistics |
+| 📟 `sensor` | variables from `export.pub` outside rooms (e.g. WSB3 wall controllers) | temperature, humidity or any other value, see [Sensors from export.pub](#-sensors-from-exportpub) |
 
 - Set up from the UI (config flow), no YAML.
 - Local polling every 5 s, no cloud.
@@ -120,6 +121,37 @@ Every iNELS room regulator becomes a `climate` entity (HVAC mode `heat`) plus a 
 
 > [!NOTE]
 > If the regulator's level variables are not exported, the integration only reads temperatures.
+
+---
+
+## 📟 Sensors from export.pub
+
+The integration finds devices through the rooms of the IDM project. Values which are not in any room, for example the **temperatures and humidities of the WSB3 wall controllers**, are still published by the Connection Server in `export.pub` and can be added as sensors by their variable names.
+
+1. **Find the names.** Open the Connection Server administration (`http://<server>:8080`) → **Configuration → CU config** and look at `export.pub`. Every line starts with the variable name:
+
+   ```
+   Temperature_obyvacka Y B 17104901 REAL PUB_INOUT
+   Humidity_kupelna1 Y B 17104905 REAL PUB_INOUT
+   ```
+
+2. **Add them.** **Settings → Devices & services → Inels over XMLRPC → Configure** and enter one name per line, exactly as in `export.pub` (e.g. `Temperature_obyvacka`). Empty lines and duplicates are ignored. Every name is checked against the Connection Server; names it does not publish are listed and nothing is saved until they are fixed.
+3. The integration reloads and creates the sensors in the device **iNELS variables**.
+
+The type of the sensor comes from the name (case is ignored, the word can be at the start or at the end of the name):
+
+| Name | Sensor | Unit |
+|---|---|---|
+| `Temperature_*`, `Teplota_*`, `*_Temperature`, `*_Teplota` | temperature | °C |
+| `Humidity_*`, `Vlhkost_*`, `*_Humidity`, `*_Vlhkost` | humidity | % |
+| anything else | the value as it is (numbers with history and statistics) | none |
+
+`Temperature_obyvacka` becomes **Temperature obyvacka**, `Pocet_pruchodu` becomes **Pocet pruchodu**.
+
+- The variables are read in the same request as the devices, every 5 seconds.
+- A variable which the Connection Server stops publishing becomes **unavailable** (a warning is logged once). Once it is published again, it comes back within 10 minutes, or right away after reloading the integration.
+- Removing a name in **Configure** removes its sensor; removing all of them removes the device **iNELS variables**.
+- The sensors are read-only, nothing is written to the variables.
 
 ---
 

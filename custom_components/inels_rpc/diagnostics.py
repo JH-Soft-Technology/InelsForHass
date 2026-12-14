@@ -31,4 +31,12 @@ async def async_get_config_entry_diagnostics(
             }
             for dev in coordinator.devices
         ],
+        "variables": [
+            {
+                "name": var,
+                "published": var not in coordinator.missing_variables,
+                "value": coordinator.variable_values.get(var),
+            }
+            for var in coordinator.variables
+        ],
     }

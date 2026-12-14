@@ -7,17 +7,22 @@ from homeassistant.const import Platform
 from pyinels.exception import ApiException
 
 DOMAIN = "inels_rpc"
-VERSION = "0.5.3"
+VERSION = "0.6.0"
 
 TITLE = "iNELS"
 MANUFACTURER = "ELKO EP"
 
 CONF_UNIT = "unit"
+CONF_VARIABLES = "variables"
 
 DEFAULT_PORT = 8001
 DEFAULT_UNIT = "CU3"
 
 UPDATE_INTERVAL = timedelta(seconds=5)
+
+# How often variables which the Connection Server did not publish are tried
+# again, so a fixed export.pub is picked up without a reload.
+VARIABLE_RETRY_INTERVAL = timedelta(minutes=10)
 
 # Errors raised by pyinels and the underlying XML-RPC client when the
 # Connection Server cannot be reached or returns unexpected data.

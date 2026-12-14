@@ -37,6 +37,11 @@
             }
         }
     },
+    "device": {
+        "variables": {
+            "name": "iNELS variables"
+        }
+    },
     "entity": {
         "climate": {
             "heat_control": {
@@ -55,6 +60,12 @@
         "sensor": {
             "room_temperature": {
                 "name": "Room temperature"
+            },
+            "variable_temperature": {
+                "name": "Temperature {name}"
+            },
+            "variable_humidity": {
+                "name": "Humidity {name}"
             }
         }
     },
@@ -70,6 +81,25 @@
         },
         "set_point_read_only": {
             "message": "The target temperature of {name} is derived from the heating level by the central unit. Select a preset instead."
+        }
+    },
+    "options": {
+        "error": {
+            "cannot_connect": "Failed to connect",
+            "unknown": "Unexpected error",
+            "variables_not_published": "These variables are not published by the Connection Server: {variables}. Check the names or add them to export.pub."
+        },
+        "step": {
+            "variables": {
+                "title": "Sensors from export.pub",
+                "description": "Variables published in export.pub of the Connection Server which are not in any room, e.g. the temperatures and humidities of the WSB3 wall controllers. Variables starting or ending with Temperature/Teplota get °C, with Humidity/Vlhkost get %. More information: {docs_url}",
+                "data": {
+                    "variables": "Variables"
+                },
+                "data_description": {
+                    "variables": "One variable name per line, exactly as in export.pub, e.g. Temperature_obyvacka. Leave empty to remove all sensors."
+                }
+            }
         }
     }
 }

@@ -5,21 +5,29 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
 from homeassistant.const import CONF_HOST, CONF_PORT
+from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.selector import TextSelector, TextSelectorConfig
 import voluptuous as vol
 from pyinels.api import Api
 
 from .const import (
     CONF_UNIT,
+    CONF_VARIABLES,
     DEFAULT_PORT,
     DEFAULT_UNIT,
     DOMAIN,
     PYINELS_ERRORS,
     TITLE,
 )
-from .coordinator import bare_host, build_url, entry_unique_id
+from .coordinator import bare_host, build_url, entry_unique_id, parse_variables
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -67,11 +75,26 @@ async def _async_validate(flow: ConfigFlow, host: str, port: int) -> dict[str, s
     return {}
 
 
+VARIABLES_SCHEMA = vol.Schema(
+    {
+        vol.Optional(CONF_VARIABLES, default=""): TextSelector(
+            TextSelectorConfig(multiline=True)
+        ),
+    }
+)
+
+
 class InelsConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for iNELS."""
 
     VERSION = 1
     MINOR_VERSION = 2
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> InelsOptionsFlow:
+        """Return the options flow."""
+        return InelsOptionsFlow()
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -130,6 +153,69 @@ class InelsConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
             description_placeholders=DESCRIPTION_PLACEHOLDERS,
         )
+
+
+class InelsOptionsFlow(OptionsFlow):
+    """Variables from export.pub read as sensors."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Start with the variables."""
+        return await self.async_step_variables()
+
+    async def async_step_variables(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Variables read from the Connection Server, one per line."""
+        errors: dict[str, str] = {}
+        placeholders = {**DESCRIPTION_PLACEHOLDERS, "variables": ""}
+        if user_input is not None:
+            variables = parse_variables(user_input.get(CONF_VARIABLES, ""))
+            errors, missing = await self._async_validate(variables)
+            if not errors:
+                return self.async_create_entry(data={CONF_VARIABLES: variables})
+            placeholders["variables"] = ", ".join(missing)
+            suggested = user_input
+        else:
+            suggested = {
+                CONF_VARIABLES: "\n".join(
+                    self.config_entry.options.get(CONF_VARIABLES, [])
+                )
+            }
+
+        return self.async_show_form(
+            step_id="variables",
+            data_schema=self.add_suggested_values_to_schema(
+                VARIABLES_SCHEMA, suggested
+            ),
+            errors=errors,
+            description_placeholders=placeholders,
+        )
+
+    async def _async_validate(
+        self, variables: list[str]
+    ) -> tuple[dict[str, str], list[str]]:
+        """Read the variables once, return the errors and the missing ones."""
+        if not variables:
+            return {}, []
+        data = self.config_entry.data
+        api = Api(
+            build_url(data[CONF_HOST]),
+            str(data[CONF_PORT]),
+            data.get(CONF_UNIT, DEFAULT_UNIT),
+        )
+        try:
+            values = await self.hass.async_add_executor_job(api.read_values, variables)
+        except PYINELS_ERRORS:
+            return {"base": "cannot_connect"}, []
+        except Exception:  # pylint: disable=broad-except
+            _LOGGER.exception("Unexpected exception")
+            return {"base": "unknown"}, []
+        missing = [var for var in variables if var not in values]
+        if missing:
+            return {"base": "variables_not_published"}, missing
+        return {}, []
 
 
 class CannotConnect(HomeAssistantError):

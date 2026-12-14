@@ -30,9 +30,7 @@ rules:
   # Silver
   action-exceptions: done
   config-entry-unloading: done
-  docs-configuration-parameters:
-    status: exempt
-    comment: The integration has no options flow.
+  docs-configuration-parameters: done
   docs-installation-parameters: done
   entity-unavailable: done
   integration-owner: done
@@ -65,7 +63,7 @@ rules:
     comment: README has no use case section yet.
   dynamic-devices:
     status: todo
-    comment: The device list is loaded on setup; new devices appear after reloading the integration (documented in README).
+    comment: The device list of the rooms is loaded on setup; new devices appear after reloading the integration (documented in README). Sensors of the export.pub variables follow the options flow, which reloads the entry.
   entity-category:
     status: exempt
     comment: All entities are primary entities, there are no configuration or diagnostic entities.
@@ -80,7 +78,9 @@ rules:
   repair-issues:
     status: exempt
     comment: There are no issues the user could fix with a repair flow.
-  stale-devices: done
+  stale-devices:
+    status: done
+    comment: Devices no longer published are removed on setup; sensors of variables removed in the options (and their device, when none is left) are removed from the registries.
 
   # Platinum
   async-dependency:
