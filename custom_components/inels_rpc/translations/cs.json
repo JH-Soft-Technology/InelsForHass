@@ -37,6 +37,11 @@
             }
         }
     },
+    "device": {
+        "variables": {
+            "name": "iNELS proměnné"
+        }
+    },
     "entity": {
         "climate": {
             "heat_control": {
@@ -55,6 +60,12 @@
         "sensor": {
             "room_temperature": {
                 "name": "Teplota v místnosti"
+            },
+            "variable_temperature": {
+                "name": "Teplota {name}"
+            },
+            "variable_humidity": {
+                "name": "Vlhkost {name}"
             }
         }
     },
@@ -70,6 +81,25 @@
         },
         "set_point_read_only": {
             "message": "Žádanou teplotu {name} určuje centrální jednotka podle úrovně topení. Zvolte místo toho preset."
+        }
+    },
+    "options": {
+        "error": {
+            "cannot_connect": "Nepovedlo se připojit",
+            "unknown": "Neočekávaná chyba",
+            "variables_not_published": "Tyto proměnné Connection Server nepublikuje: {variables}. Zkontrolujte názvy nebo je přidejte do export.pub."
+        },
+        "step": {
+            "variables": {
+                "title": "Senzory z export.pub",
+                "description": "Proměnné publikované v export.pub Connection Serveru, které nejsou v žádné místnosti, např. teploty a vlhkosti z nástěnných ovladačů WSB3. Proměnné začínající nebo končící na Temperature/Teplota dostanou °C, na Humidity/Vlhkost %. Více informací: {docs_url}",
+                "data": {
+                    "variables": "Proměnné"
+                },
+                "data_description": {
+                    "variables": "Jeden název proměnné na řádek, přesně jako v export.pub, např. Temperature_obyvacka. Prázdné pole odebere všechny senzory."
+                }
+            }
         }
     }
 }

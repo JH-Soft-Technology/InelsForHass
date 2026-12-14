@@ -14,7 +14,7 @@
     "pyinels"
   ],
   "requirements": [
-    "pyinels==0.7.1"
+    "pyinels==0.8.0"
   ],
-  "version": "0.5.3"
+  "version": "0.6.0"
 }
