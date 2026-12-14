@@ -111,7 +111,7 @@ Každý regulátor místnosti v iNELS se v HA objeví jako entita `climate` (re�
 | Normál | Normál |
 | Komfort | Komfort |
 
-- **Žádaná teplota se nedá nastavit přímo.** Centrální jednotka ji počítá z aktivní úrovně a teploty úrovní se nastavují v iNELS IDM. Výběr presetu zapíše `<místnost>_V<úroveň>=1`, změna se projeví zhruba do 10 sekund.
+- **Žádaná teplota se zobrazuje, ale nedá se nastavit přímo.** Centrální jednotka ji počítá z aktivní úrovně a teploty úrovní se nastavují v iNELS IDM. Pokus o změnu v Home Assistantu skončí chybou s výzvou zvolit preset. Výběr presetu zapíše `<místnost>_V<úroveň>=1`, změna se projeví zhruba do 10 sekund.
 - **Časové programy iNELS běží dál.** Preset zvolený z Home Assistantu platí jen do další změny v programu.
 - Stav ventilů ani poptávku po teple Connection Server nepublikuje, nejsou proto k dispozici.
 

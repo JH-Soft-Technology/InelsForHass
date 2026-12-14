@@ -10,6 +10,7 @@ from homeassistant.components.climate import (
     DOMAIN as CLIMATE_DOMAIN,
     SERVICE_SET_HVAC_MODE,
     SERVICE_SET_PRESET_MODE,
+    SERVICE_SET_TEMPERATURE,
     ClimateEntityFeature,
     HVACMode,
 )
@@ -23,6 +24,7 @@ from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_FRIENDLY_NAME,
     ATTR_SUPPORTED_FEATURES,
+    ATTR_TEMPERATURE,
     SERVICE_CLOSE_COVER,
     SERVICE_OPEN_COVER,
     SERVICE_STOP_COVER,
@@ -32,7 +34,7 @@ from homeassistant.const import (
     STATE_ON,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -247,6 +249,7 @@ async def test_climate(
     state = hass.states.get("climate.living_room")
     assert state.state == HVACMode.HEAT
     assert state.attributes["current_temperature"] == 21.5
+    assert state.attributes[ATTR_TEMPERATURE] == 22.0
     assert state.attributes[ATTR_PRESET_MODE] == "normal"
     assert state.attributes[ATTR_PRESET_MODES] == [
         "minimum",
@@ -254,7 +257,9 @@ async def test_climate(
         "normal",
         "comfort",
     ]
-    assert state.attributes[ATTR_SUPPORTED_FEATURES] == ClimateEntityFeature.PRESET_MODE
+    assert state.attributes[ATTR_SUPPORTED_FEATURES] == (
+        ClimateEntityFeature.TARGET_TEMPERATURE | ClimateEntityFeature.PRESET_MODE
+    )
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
@@ -283,8 +288,43 @@ async def test_climate_without_levels(
     device._ApiResource__levels_exported = False  # pylint: disable=protected-access
     await _refresh(hass, init_integration)
     state = hass.states.get("climate.living_room")
-    assert state.attributes[ATTR_SUPPORTED_FEATURES] == 0
+    assert state.attributes[ATTR_SUPPORTED_FEATURES] == (
+        ClimateEntityFeature.TARGET_TEMPERATURE
+    )
+    assert state.attributes[ATTR_TEMPERATURE] == 22.0
     assert ATTR_PRESET_MODES not in state.attributes
+
+
+async def test_climate_set_point_read_only(
+    hass: HomeAssistant, init_integration: MockConfigEntry, mock_api: MagicMock
+) -> None:
+    """The set point is shown but cannot be written."""
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call(
+            CLIMATE_DOMAIN,
+            SERVICE_SET_TEMPERATURE,
+            {ATTR_ENTITY_ID: "climate.living_room", ATTR_TEMPERATURE: 23.0},
+            blocking=True,
+        )
+    assert err.value.translation_key == "set_point_read_only"
+    mock_api.write.assert_not_called()
+    assert hass.states.get("climate.living_room").attributes[ATTR_TEMPERATURE] == 22.0
+
+
+async def test_climate_without_set_point(
+    hass: HomeAssistant, init_integration: MockConfigEntry
+) -> None:
+    """Without a readable set point the target temperature is not offered."""
+    _device(init_integration, "Obyvak_Temperature").set_value(
+        {"Obyvak_Temperature": "21.5", "Obyvak_StateTH": None}
+    )
+    await _refresh(hass, init_integration)
+    state = hass.states.get("climate.living_room")
+    assert (
+        state.attributes[ATTR_SUPPORTED_FEATURES]
+        & (ClimateEntityFeature.TARGET_TEMPERATURE)
+        == 0
+    )
 
 
 async def test_sensor(hass: HomeAssistant, init_integration: MockConfigEntry) -> None:

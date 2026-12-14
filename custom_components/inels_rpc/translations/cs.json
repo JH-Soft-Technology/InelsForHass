@@ -67,6 +67,9 @@
         },
         "write_failed": {
             "message": "Nepodařilo se odeslat příkaz do {name}: {error}"
+        },
+        "set_point_read_only": {
+            "message": "Žádanou teplotu {name} určuje centrální jednotka podle úrovně topení. Zvolte místo toho preset."
         }
     }
 }

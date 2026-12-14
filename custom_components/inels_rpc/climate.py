@@ -11,11 +11,12 @@ from homeassistant.components.climate import (
 )
 from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from pyinels.device.pyTherm import pyTherm
 
 from . import InelsConfigEntry
-from .const import TYPE_THERM
+from .const import DOMAIN, TYPE_THERM
 from .entity import InelsEntity
 
 PARALLEL_UPDATES = 1
@@ -54,10 +55,18 @@ class InelsClimate(InelsEntity, ClimateEntity):
 
     @property
     def supported_features(self) -> ClimateEntityFeature:
-        """Levels can be selected only when they are exported."""
+        """Report the features the heat control provides.
+
+        Home Assistant exposes the target temperature only together with
+        TARGET_TEMPERATURE, so it is reported whenever the set point is read
+        although the set point itself cannot be written. Levels can be
+        selected only when they are exported."""
+        features = ClimateEntityFeature(0)
+        if self.device.target_temperature is not None:
+            features |= ClimateEntityFeature.TARGET_TEMPERATURE
         if self.device.levels:
-            return ClimateEntityFeature.PRESET_MODE
-        return ClimateEntityFeature(0)
+            features |= ClimateEntityFeature.PRESET_MODE
+        return features
 
     @property
     def current_temperature(self) -> float | None:
@@ -81,6 +90,14 @@ class InelsClimate(InelsEntity, ClimateEntity):
 
     def _actual_value(self) -> Any:
         return self.device.level
+
+    async def async_set_temperature(self, **kwargs: Any) -> None:
+        """The set point is derived from the level by the central unit."""
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="set_point_read_only",
+            translation_placeholders={"name": self.device.name},
+        )
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         """Select the level of the heat control."""

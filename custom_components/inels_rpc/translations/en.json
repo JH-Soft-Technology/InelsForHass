@@ -67,6 +67,9 @@
         },
         "write_failed": {
             "message": "Cannot send the command to {name}: {error}"
+        },
+        "set_point_read_only": {
+            "message": "The target temperature of {name} is derived from the heating level by the central unit. Select a preset instead."
         }
     }
 }
