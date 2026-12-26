@@ -43,6 +43,11 @@
         }
     },
     "entity": {
+        "button": {
+            "shutter_scene": {
+                "name": "Activate shutter scene"
+            }
+        },
         "climate": {
             "heat_control": {
                 "state_attributes": {
@@ -91,13 +96,15 @@
         },
         "step": {
             "variables": {
-                "title": "Sensors from export.pub",
+                "title": "Shutters and export.pub sensors",
                 "description": "Variables published in export.pub of the Connection Server which are not in any room, e.g. the temperatures and humidities of the WSB3 wall controllers. Variables starting or ending with Temperature/Teplota get °C, with Humidity/Vlhkost get %. More information: {docs_url}",
                 "data": {
-                    "variables": "Variables"
+                    "variables": "Variables",
+                    "stop_with_opposite": "Stop shutters with the opposite command"
                 },
                 "data_description": {
-                    "variables": "One variable name per line, exactly as in export.pub, e.g. Temperature_obyvacka. Leave empty to remove all sensors."
+                    "variables": "One variable name per line, exactly as in export.pub, e.g. Temperature_obyvacka. Leave empty to remove all sensors.",
+                    "stop_with_opposite": "Applies to all shutters on this entry. Enable only if the opposite command stops motion in both directions. Other controllers may reverse direction. By default, stop clears both directions."
                 }
             }
         }

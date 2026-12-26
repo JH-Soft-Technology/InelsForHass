@@ -27,7 +27,8 @@
 |---|---|---|
 | 💡 `light` | on/off and dimmable lights | switching, brightness for dimmers |
 | 🔌 `switch` | relays, sockets, gates and garage doors | on/off |
-| 🪟 `cover` | shutters and blinds | open, close, stop |
+| 🪟 `cover` | shutters and blinds | open, close, stop, tilt steps (`shutters_v2`) |
+| 🔘 `button` | `shutters_v2` with a dedicated `Scene` trigger | Activate shutter scene |
 | 🌡️ `climate` | room heating regulators (`heat-control`) | current and target temperature, heating level as preset |
 | 📈 `sensor` | room heating regulators | room temperature with history and statistics |
 | 📟 `sensor` | variables from `export.pub` outside rooms (e.g. WSB3 wall controllers) | temperature, humidity or any other value, see [Sensors from export.pub](#-sensors-from-exportpub) |
@@ -173,7 +174,10 @@ The type of the sensor comes from the name (case is ignored, the word can be at 
 
 ## ⚠️ Known limitations
 
-- Shutters support open, close and stop only; the position is not known.
+- **Stop shutters with the opposite command** is an opt-in setting under Configure for all shutters on the entry. Only enable it if both opposite commands stop travel and the direction bits stay active during movement. Stop reads the live bits and skips idle shutters. Delayed feedback or a change in direction between reading and writing can still cause movement.
+- Shutters report neither position nor slat angle. For `shutters_v2`, each configured direction adds a tilt action (`cover.open_cover_tilt` for `Tilt_Up`, `cover.close_cover_tilt` for `Tilt_Down`). Each call sends one trigger. The controller must handle pulse timing and reset.
+- If duplicate entries for the same pair of movement variables disagree on a tilt trigger, only that direction is disabled. Correct the mapping in Connection Server and reload the integration.
+- **Activate shutter scene** sends a single `1` to `Scene` (labelled `tear` on some servers). The controller defines the action and must reset the trigger. Verify the scene before using it. The button is omitted if the trigger is missing, conflicting, shared by different shutters or also used for movement or tilt.
 - The target temperature of the heating is read-only (see [Heating](#️-heating)).
 - The integration polls; changes made elsewhere (wall switches, iNELS apps) show up within 5 seconds.
 - Only devices of the types listed in [Features](#-features) are supported.

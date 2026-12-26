@@ -27,7 +27,8 @@
 |---|---|---|
 | 💡 `light` | spínaná a stmívaná světla | zapnutí/vypnutí, jas u stmívačů |
 | 🔌 `switch` | relé, zásuvky, brány a garážová vrata | zapnutí/vypnutí |
-| 🪟 `cover` | rolety a žaluzie | otevřít, zavřít, zastavit |
+| 🪟 `cover` | rolety a žaluzie | otevřít, zavřít, zastavit, naklopit lamely (`shutters_v2`) |
+| 🔘 `button` | `shutters_v2` se samostatnou proměnnou `Scene` | Aktivovat scénu žaluzie |
 | 🌡️ `climate` | regulátory vytápění místností (`heat-control`) | aktuální a žádaná teplota, úroveň topení jako preset |
 | 📈 `sensor` | regulátory vytápění místností | teplota místnosti s historií a statistikami |
 | 📟 `sensor` | proměnné z `export.pub` mimo místnosti (např. nástěnné ovladače WSB3) | teplota, vlhkost nebo jiná hodnota, viz [Senzory z export.pub](#-senzory-z-exportpub) |
@@ -173,7 +174,10 @@ Typ senzoru se určí podle názvu (na velikosti písmen nezáleží, slovo mů�
 
 ## ⚠️ Známá omezení
 
-- Rolety umí jen otevřít, zavřít a zastavit; poloha není známa.
+- Volba **Zastavit žaluzie opačným povelem** v nastavení platí pro všechny žaluzie této integrace. Zapněte ji jen tehdy, když opačný povel v obou směrech zastaví pohyb a směrové bity zůstávají aktivní za jízdy. STOP načte aktuální směr a při klidu nic neodešle. Při zpoždění dat nebo změně stavu mezi čtením a zápisem se žaluzie může rozjet.
+- Poloha žaluzií ani úhel lamel nejsou známy. U `shutters_v2` se podle dostupných směrů zobrazí akce `cover.open_cover_tilt` (`Tilt_Up`) a `cover.close_cover_tilt` (`Tilt_Down`). Každé volání odešle jeden povel. Délku impulzu a vynulování musí zajistit centrální jednotka.
+- Pokud mají záznamy se stejnou dvojicí proměnných pro pohyb různé povely pro náklon v jednom směru, integrace vypne pouze tento směr. Po opravě přiřazení v Connection Serveru integraci znovu načtěte.
+- **Aktivovat scénu žaluzie** zapíše jednou `1` do proměnné `Scene` (na některých serverech `tear`). Akci určuje centrální jednotka, která musí zajistit i vynulování. Před použitím ověřte nastavení scény. Tlačítko se nezobrazí, pokud proměnná chybí, záznamy si odporují nebo ji používá více žaluzií, pohyb či náklon.
 - Žádaná teplota topení je jen pro čtení (viz [Vytápění](#️-vytápění)).
 - Integrace se dotazuje periodicky; změny provedené jinde (vypínače, aplikace iNELS) se projeví do 5 sekund.
 - Podporovány jsou jen typy zařízení uvedené v sekci [Co umí](#-co-umí).

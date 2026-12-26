@@ -19,6 +19,7 @@ import voluptuous as vol
 from pyinels.api import Api
 
 from .const import (
+    CONF_STOP_OPPOSITE,
     CONF_UNIT,
     CONF_VARIABLES,
     DEFAULT_PORT,
@@ -77,6 +78,7 @@ async def _async_validate(flow: ConfigFlow, host: str, port: int) -> dict[str, s
 
 VARIABLES_SCHEMA = vol.Schema(
     {
+        vol.Optional(CONF_STOP_OPPOSITE, default=False): bool,
         vol.Optional(CONF_VARIABLES, default=""): TextSelector(
             TextSelectorConfig(multiline=True)
         ),
@@ -156,7 +158,7 @@ class InelsConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class InelsOptionsFlow(OptionsFlow):
-    """Variables from export.pub read as sensors."""
+    """Configure sensor variables and shutter stop behavior."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -174,14 +176,23 @@ class InelsOptionsFlow(OptionsFlow):
             variables = parse_variables(user_input.get(CONF_VARIABLES, ""))
             errors, missing = await self._async_validate(variables)
             if not errors:
-                return self.async_create_entry(data={CONF_VARIABLES: variables})
+                options = dict(self.config_entry.options)
+                options[CONF_VARIABLES] = variables
+                if user_input.get(CONF_STOP_OPPOSITE):
+                    options[CONF_STOP_OPPOSITE] = True
+                else:
+                    options.pop(CONF_STOP_OPPOSITE, None)
+                return self.async_create_entry(data=options)
             placeholders["variables"] = ", ".join(missing)
             suggested = user_input
         else:
             suggested = {
+                CONF_STOP_OPPOSITE: self.config_entry.options.get(
+                    CONF_STOP_OPPOSITE, False
+                ),
                 CONF_VARIABLES: "\n".join(
                     self.config_entry.options.get(CONF_VARIABLES, [])
-                )
+                ),
             }
 
         return self.async_show_form(

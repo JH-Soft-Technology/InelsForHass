@@ -14,6 +14,7 @@ MANUFACTURER = "ELKO EP"
 
 CONF_UNIT = "unit"
 CONF_VARIABLES = "variables"
+CONF_STOP_OPPOSITE = "stop_with_opposite"
 
 DEFAULT_PORT = 8001
 DEFAULT_UNIT = "CU3"
@@ -45,6 +46,7 @@ DEVICE_MODELS = {
 }
 
 PLATFORMS = [
+    Platform.BUTTON,
     Platform.CLIMATE,
     Platform.COVER,
     Platform.LIGHT,
