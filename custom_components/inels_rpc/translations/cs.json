@@ -43,6 +43,11 @@
         }
     },
     "entity": {
+        "button": {
+            "shutter_scene": {
+                "name": "Aktivovat scénu žaluzie"
+            }
+        },
         "climate": {
             "heat_control": {
                 "state_attributes": {
@@ -91,13 +96,15 @@
         },
         "step": {
             "variables": {
-                "title": "Senzory z export.pub",
+                "title": "Žaluzie a senzory z export.pub",
                 "description": "Proměnné publikované v export.pub Connection Serveru, které nejsou v žádné místnosti, např. teploty a vlhkosti z nástěnných ovladačů WSB3. Proměnné začínající nebo končící na Temperature/Teplota dostanou °C, na Humidity/Vlhkost %. Více informací: {docs_url}",
                 "data": {
-                    "variables": "Proměnné"
+                    "variables": "Proměnné",
+                    "stop_with_opposite": "Zastavit žaluzie opačným povelem"
                 },
                 "data_description": {
-                    "variables": "Jeden název proměnné na řádek, přesně jako v export.pub, např. Temperature_obyvacka. Prázdné pole odebere všechny senzory."
+                    "variables": "Jeden název proměnné na řádek, přesně jako v export.pub, např. Temperature_obyvacka. Prázdné pole odebere všechny senzory.",
+                    "stop_with_opposite": "Platí pro všechny žaluzie této integrace. Zapněte jen tehdy, když opačný povel v obou směrech zastaví pohyb. Jinak může žaluzie změnit směr. Výchozí režim vynuluje oba směry."
                 }
             }
         }

@@ -10,7 +10,7 @@ from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from .const import DEVICE_MODELS, DOMAIN, MANUFACTURER, PYINELS_ERRORS
+from .const import DEVICE_MODELS, DOMAIN, MANUFACTURER, PYINELS_ERRORS, TYPE_SHUTTER
 from .coordinator import InelsDataUpdateCoordinator
 
 if TYPE_CHECKING:
@@ -34,19 +34,23 @@ class InelsEntity(CoordinatorEntity[InelsDataUpdateCoordinator]):
         self._pending: Any = None
         self._pending_until = 0.0
 
-        inels_type = device._device.type  # pylint: disable=protected-access
+        raw_device = device._device  # pylint: disable=protected-access
+        inels_type = raw_device.type
+        source_type = raw_device.source_type if inels_type == TYPE_SHUTTER else None
         self._attr_unique_id = device.unique_id
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, device.unique_id)},
             name=device.name,
             manufacturer=MANUFACTURER,
-            model=DEVICE_MODELS.get(inels_type, inels_type),
+            model=source_type or DEVICE_MODELS.get(inels_type, inels_type),
             suggested_area=device.group,
         )
         self._attr_extra_state_attributes = {
             "inels_type": type(device).__name__,
             "inels_id": device.unique_id,
         }
+        if source_type:
+            self._attr_extra_state_attributes["inels_source_type"] = source_type
 
     @property
     def available(self) -> bool:
