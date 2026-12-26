@@ -88,7 +88,8 @@ Když Connection Server dostane novou IP adresu nebo port, otevřete **Nastaven�
 - Stávající položka se převede automaticky, nic není potřeba nastavovat znovu.
 - **ID entit se nemění**, automatizace, skripty i nástěnky fungují dál.
 - **Zobrazované názvy** se nově řídí pravidly Home Assistantu: hlavní entita zařízení má název zařízení, senzor teploty se zobrazuje jako `<regulátor> Teplota v místnosti` (dříve `<regulátor> temperature`). Názvy, které jste si sami změnili, zůstanou.
-- V registru zařízení je jako model uveden typ zařízení iNELS (`light`, `switch`, `door`, `shutter`, `heat-control`) a výrobce ELKO EP.
+- V registru zařízení je jako model uveden typ zařízení iNELS (`light`, `switch`, `door`, `shutters`, `shutters_v2`, `heat-control`) a výrobce ELKO EP.
+- Model žaluzie a atribut `inels_source_type` uvádějí formát z Connection Serveru. Pokud oba formáty používají stejnou dvojici proměnných pohybu, zůstane jedna entita s původním ID a modelem `shutters_v2` i bez naklápění nebo scény.
 - Rolety už nehlásí vymyšlenou polohu (centrální jednotka ji nezná), takže po restartu není zablokované tlačítko Zavřít.
 
 ---

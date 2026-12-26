@@ -88,7 +88,8 @@ When the Connection Server gets a new IP address or port, open **Settings → De
 - The existing entry is migrated automatically, nothing has to be set up again.
 - **Entity IDs do not change**, so automations, scripts and dashboards keep working.
 - The **displayed names** follow the Home Assistant naming rules now: the main entity of a device has the device name, the room temperature sensor is shown as `<regulator> Room temperature` (previously `<regulator> temperature`). Names you changed yourself are kept.
-- In the device registry the model shows the iNELS device type (`light`, `switch`, `door`, `shutter`, `heat-control`) and the manufacturer is ELKO EP.
+- In the device registry the model shows the iNELS device type (`light`, `switch`, `door`, `shutters`, `shutters_v2`, `heat-control`) and the manufacturer is ELKO EP.
+- The shutter model and `inels_source_type` show the Connection Server format. If both formats share a movement pair, one cover keeps its original ID and shows `shutters_v2`, even without tilt or scene triggers.
 - Shutters no longer report a made-up position (the central unit does not know it), so the close button is not disabled after a restart.
 
 ---
